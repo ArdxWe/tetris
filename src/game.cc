@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <utility>
 
 namespace blockfall {
 namespace {
@@ -21,6 +22,7 @@ void Game::Reset() {
   board_ = Board{};
   bag_.Reset();
   state_ = State::kPlaying;
+  pending_sound_ = Sound::kNone;
   score_ = 0;
   lines_ = 0;
   clear_time_remaining_ = milliseconds::zero();
@@ -41,12 +43,13 @@ void Game::Move(int dx) {
 }
 
 void Game::Rotate() {
-  if (!CanControlPiece()) {
+  if (!CanControlPiece() || active_piece_.kind() == Piece::Kind::kO) {
     return;
   }
   const Piece rotated = active_piece_.Rotated();
   for (const int offset : kRotationOffsets) {
     if (TryMove(rotated.Moved(offset, 0))) {
+      pending_sound_ = Sound::kRotate;
       return;
     }
   }
@@ -89,6 +92,10 @@ void Game::Update(milliseconds elapsed, bool soft_drop) {
   }
 }
 
+Game::Sound Game::TakeSound() {
+  return std::exchange(pending_sound_, Sound::kNone);
+}
+
 float Game::clear_progress() const {
   return 1.0f - static_cast<float>(clear_time_remaining_.count()) /
                     kLineClearDuration.count();
@@ -111,6 +118,7 @@ void Game::Spawn() {
   active_piece_ = Piece(bag_.Take()).Moved(kSpawnColumn, 0);
   if (!board_.Fits(active_piece_)) {
     state_ = State::kOver;
+    pending_sound_ = Sound::kGameOver;
   }
 }
 
@@ -120,7 +128,9 @@ void Game::Lock() {
         return board_.IsRowFull(cell.y);
       })) {
     clear_time_remaining_ = kLineClearDuration;
+    pending_sound_ = Sound::kClear;
   } else {
+    pending_sound_ = Sound::kLand;
     Spawn();
   }
 }

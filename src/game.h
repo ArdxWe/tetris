@@ -13,6 +13,7 @@ namespace blockfall {
 class Game {
  public:
   enum class State { kPlaying, kPaused, kOver };
+  enum class Sound { kNone, kRotate, kLand, kClear, kGameOver };
 
   Game();
   void Reset();
@@ -21,6 +22,7 @@ class Game {
   void Rotate();
   void HardDrop();
   void Update(std::chrono::milliseconds elapsed, bool soft_drop);
+  Sound TakeSound();
 
   const Board& board() const { return board_; }
   const Piece& active_piece() const { return active_piece_; }
@@ -42,6 +44,7 @@ class Game {
   PieceBag bag_;
   Piece active_piece_{Piece::Kind::kEmpty};
   State state_ = State::kPlaying;
+  Sound pending_sound_ = Sound::kNone;
   std::int64_t score_ = 0;
   int lines_ = 0;
   std::chrono::milliseconds fall_time_{0};

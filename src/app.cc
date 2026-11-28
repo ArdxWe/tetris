@@ -16,6 +16,10 @@ int App::Run() {
                  SDL_GetError());
     return EXIT_FAILURE;
   }
+  if (!audio_.Initialize()) {
+    SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Audio unavailable: %s",
+                SDL_GetError());
+  }
 
   auto last_tick = SDL_GetTicks();
   while (true) {
@@ -68,9 +72,11 @@ int App::Run() {
         default:
           break;
       }
+      audio_.Play(game_.TakeSound());
     }
 
     game_.Update(elapsed, SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_DOWN]);
+    audio_.Play(game_.TakeSound());
     if (!view_.Draw(game_)) {
       SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "Drawing failed: %s",
                    SDL_GetError());

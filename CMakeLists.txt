@@ -10,6 +10,7 @@ add_executable(blockfall
   src/piece.cc
   src/piece_bag.cc
   src/app.cc
+  src/audio.cc
   src/game_view.cc
   src/sdl_session.cc
 )
