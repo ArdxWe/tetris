@@ -90,7 +90,7 @@ void Audio::Play(Game::Sound sound) const {
     return;
   }
   if (sound == Game::Sound::kClear || sound == Game::Sound::kGameOver) {
-    SDL_ClearAudioStream(stream_.get());
+    Stop();
   } else if (SDL_GetAudioStreamQueued(stream_.get()) > kQueueLimitBytes) {
     return;
   }
@@ -104,6 +104,12 @@ void Audio::Play(Game::Sound sound) const {
           static_cast<int>(samples.size() * sizeof(float)))) {
     SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Sound playback failed: %s",
                 SDL_GetError());
+  }
+}
+
+void Audio::Stop() const {
+  if (stream_) {
+    SDL_ClearAudioStream(stream_.get());
   }
 }
 

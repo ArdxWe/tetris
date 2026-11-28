@@ -33,6 +33,11 @@ int App::Run() {
       if (event.type == SDL_EVENT_QUIT) {
         return EXIT_SUCCESS;
       }
+      if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST &&
+          game_.state() == Game::State::kPlaying) {
+        game_.TogglePause();
+        audio_.Stop();
+      }
       if (event.type != SDL_EVENT_KEY_DOWN) {
         continue;
       }
@@ -60,12 +65,16 @@ int App::Run() {
         case SDL_SCANCODE_P:
           if (!event.key.repeat) {
             game_.TogglePause();
+            if (game_.state() == Game::State::kPaused) {
+              audio_.Stop();
+            }
             elapsed = std::chrono::milliseconds::zero();
           }
           break;
         case SDL_SCANCODE_R:
           if (!event.key.repeat) {
             game_.Reset();
+            audio_.Stop();
             elapsed = std::chrono::milliseconds::zero();
           }
           break;

@@ -25,6 +25,7 @@ void Game::Reset() {
   pending_sound_ = Sound::kNone;
   score_ = 0;
   lines_ = 0;
+  soft_drop_ = false;
   clear_time_remaining_ = milliseconds::zero();
   Spawn();
 }
@@ -78,6 +79,10 @@ void Game::Update(milliseconds elapsed, bool soft_drop) {
       Spawn();
     }
     return;
+  }
+  if (soft_drop_ != soft_drop) {
+    soft_drop_ = soft_drop;
+    fall_time_ = milliseconds::zero();
   }
   const auto interval =
       soft_drop ? milliseconds{40}

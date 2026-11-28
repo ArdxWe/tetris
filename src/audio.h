@@ -13,6 +13,7 @@ class Audio {
  public:
   bool Initialize();
   void Play(Game::Sound sound) const;
+  void Stop() const;
 
  private:
   std::unique_ptr<SDL_AudioStream, decltype(&SDL_DestroyAudioStream)> stream_{

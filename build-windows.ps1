@@ -10,8 +10,14 @@ function Install-Dependency {
         [string]$RequiredFile
     )
 
-    if (Test-Path -LiteralPath $RequiredFile -PathType Leaf) {
+    $stamp = Join-Path $deps "$ArchiveName.sha256"
+    if ((Test-Path -LiteralPath $RequiredFile -PathType Leaf) -and
+        (Test-Path -LiteralPath $stamp -PathType Leaf) -and
+        [IO.File]::ReadAllText($stamp).Trim() -eq $Sha256) {
         return
+    }
+    if (Test-Path -LiteralPath $stamp) {
+        Remove-Item -LiteralPath $stamp
     }
 
     $archive = Join-Path $deps $ArchiveName
@@ -31,6 +37,7 @@ function Install-Dependency {
     if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $RequiredFile -PathType Leaf)) {
         throw "Extraction failed for $Name."
     }
+    Set-Content -LiteralPath $stamp -Value $Sha256 -Encoding ASCII
 }
 
 $deps = Join-Path $PSScriptRoot 'build/deps'

@@ -47,6 +47,7 @@ class Game {
   Sound pending_sound_ = Sound::kNone;
   std::int64_t score_ = 0;
   int lines_ = 0;
+  bool soft_drop_ = false;
   std::chrono::milliseconds fall_time_{0};
   std::chrono::milliseconds clear_time_remaining_{0};
 };
