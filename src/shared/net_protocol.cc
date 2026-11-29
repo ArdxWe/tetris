@@ -33,6 +33,8 @@ void Connection::Start() {
 }
 
 void Connection::ReadHeader() {
+  // Each frame starts with a 4-byte big-endian JSON payload length.
+  // TCP can split or combine frames, so read exactly the declared size.
   asio::async_read(
       socket_, asio::buffer(header_),
       [self = shared_from_this()](asio::error_code error, std::size_t) {
@@ -78,6 +80,7 @@ void Connection::Send(const Message& message) {
     return;
   }
   const auto payload = message.dump();
+  // Disconnect slow peers before their pending writes grow without bound.
   if (payload.size() > kMaxPayload || outgoing_.size() >= 32) {
     Close();
     return;
@@ -94,6 +97,7 @@ void Connection::Send(const Message& message) {
 }
 
 void Connection::Write() {
+  // Keep the front buffer alive until completion and serialize socket writes.
   asio::async_write(
       socket_, asio::buffer(outgoing_.front()),
       [self = shared_from_this()](asio::error_code error, std::size_t) {

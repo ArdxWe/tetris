@@ -33,6 +33,8 @@ class Server {
           Receive(sender, message);
         },
         [this](const auto& sender) {
+          // Send can close a connection synchronously. Defer cleanup until
+          // the current message handler releases its room references.
           asio::post(io_, [this, sender] {
             End(sender, "peer_left");
             players_.erase(sender);
@@ -72,6 +74,7 @@ class Server {
       peer->Send({{"type", "start"}, {"code", code}});
     } else if (!code.empty()) {
       const auto& room = rooms_.at(code);
+      // A room becomes playable only after the second player joins.
       if (!room.guest) {
         return;
       }
@@ -102,6 +105,7 @@ class Server {
     }
     const auto room = rooms_.at(code);
     const auto& other = room.host == peer ? room.guest : room.host;
+    // Retire the room code and clear both memberships before notifying peers.
     rooms_.erase(code);
     code.clear();
     if (other) {
@@ -112,6 +116,7 @@ class Server {
 
   asio::io_context& io_;
   tcp::acceptor listener_;
+  // An empty room code represents a connected player outside a room.
   std::unordered_map<Connection::Ptr, std::string> players_;
   std::unordered_map<std::string, Room> rooms_;
   std::mt19937 random_{std::random_device{}()};

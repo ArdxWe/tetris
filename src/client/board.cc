@@ -26,6 +26,7 @@ bool Board::IsRowFull(int y) const {
 }
 
 int Board::ClearFullRows() {
+  // Compact surviving rows from the bottom, then clear the vacated top rows.
   int write = kHeight - 1;
   for (int read = kHeight - 1; read >= 0; --read) {
     if (!IsRowFull(read)) {

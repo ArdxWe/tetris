@@ -65,6 +65,7 @@ struct NetClient::Impl {
   }
 
   ~Impl() {
+    // Wait for callbacks that capture this before destroying their state.
     io.stop();
     thread.join();
   }
@@ -104,6 +105,7 @@ struct NetClient::Impl {
       const auto* cells = net::StringField(message, "cells");
       if (cells && net::IsBoardSnapshot(*cells)) {
         std::lock_guard lock(mutex);
+        // The next UI frame only needs the latest complete board.
         update.board = *cells;
       }
     } else if (*type == "chat") {
@@ -127,6 +129,7 @@ struct NetClient::Impl {
   }
 
   void Send(Message message) {
+    // Post SDL thread requests to the I/O thread that owns the connection.
     asio::post(io, [this, message = std::move(message)] {
       if (connected) {
         connection->Send(message);
@@ -151,6 +154,7 @@ NetClient::NetClient(std::string address, std::string room_code)
 NetClient::~NetClient() = default;
 
 OnlineUpdate NetClient::Poll() {
+  // Hand pending updates to the SDL thread as one batch.
   std::lock_guard lock(impl_->mutex);
   return std::exchange(impl_->update, {});
 }

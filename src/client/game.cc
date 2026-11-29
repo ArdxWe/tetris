@@ -70,6 +70,7 @@ void Game::Update(milliseconds elapsed, bool soft_drop) {
     return;
   }
   if (clearing_lines()) {
+    // Keep full rows in place until the clear animation has finished.
     clear_time_remaining_ =
         std::max(milliseconds::zero(), clear_time_remaining_ - elapsed);
     if (!clearing_lines()) {
@@ -129,6 +130,7 @@ void Game::Spawn() {
 
 void Game::Lock() {
   board_.Place(active_piece_);
+  // Only rows touched by the newly locked piece can have become full.
   if (std::ranges::any_of(active_piece_.Cells(), [this](Piece::Cell cell) {
         return board_.IsRowFull(cell.y);
       })) {

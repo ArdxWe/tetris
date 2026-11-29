@@ -102,6 +102,7 @@ SDL_Texture* CreateChatTexture(SDL_Renderer* renderer,
       DrawTextW(dc, wide.data(), size, &row,
                 DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX | DT_VCENTER);
     }
+    // Rasterize white text on black, then use its intensity as texture alpha.
     GdiFlush();
     auto* rgba = static_cast<Uint32*>(pixels);
     for (int i = 0; i < kChatWidth * kChatHeight; ++i) {
@@ -343,6 +344,7 @@ bool GameView::Draw(const Game& game, const std::string& online_status,
                     : can_chat           ? "F6  CHAT"
                                          : "");
 #ifdef _WIN32
+    // Re-rasterize text only when the history or draft changes.
     if (lines != chat_cache_) {
       chat_texture_.reset(CreateChatTexture(renderer, lines));
       chat_cache_ = lines;

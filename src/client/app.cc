@@ -19,6 +19,7 @@ namespace tetris {
 namespace {
 
 std::string BoardSnapshot(const Game& game) {
+  // Encode cells in row order and overlay the moving piece for the opponent.
   std::string cells(Board::kWidth * Board::kHeight, '0');
   for (int y = 0; y < Board::kHeight; ++y) {
     for (int x = 0; x < Board::kWidth; ++x) {
@@ -37,6 +38,7 @@ std::string BoardSnapshot(const Game& game) {
 }
 
 void AppendChatText(std::string& entry, std::string_view text) {
+  // SDL provides UTF-8. Apply the chat limits at code point boundaries.
   auto characters = static_cast<std::size_t>(std::count_if(
       entry.begin(), entry.end(),
       [](unsigned char byte) { return !IsUtf8Continuation(byte); }));
@@ -208,6 +210,7 @@ int App::Run() {
       }
       if (input != Input::kNone) {
         if (input == Input::kChat && !composition.empty()) {
+          // Let the IME finish composition before handling chat shortcuts.
           continue;
         }
         if (input == Input::kChat && event.key.scancode == SDL_SCANCODE_V &&
@@ -323,6 +326,7 @@ int App::Run() {
       audio_.Play(game_.TakeSound());
     }
 
+    // Chat consumes gameplay input while online gravity keeps running.
     if ((phase == Phase::kSolo && input == Input::kNone) ||
         phase == Phase::kPlaying) {
       game_.Update(elapsed,
@@ -331,6 +335,7 @@ int App::Run() {
     }
     audio_.Play(game_.TakeSound());
     if (phase == Phase::kPlaying && !reported_top_out) {
+      // Limit board updates to once per 50 ms and send the final state immediately.
       if (now - last_sync >= 50 || game_.state() == Game::State::kOver) {
         auto cells = BoardSnapshot(game_);
         if (cells != last_board) {
