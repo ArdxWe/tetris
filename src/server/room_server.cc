@@ -126,6 +126,8 @@ class Server {
 }  // namespace
 }  // namespace tetris::net
 
+// Run ./blockfall_server [bind-address] [port] from the build directory.
+// With no arguments, the server listens on 127.0.0.1:28440.
 int main(int argc, char** argv) {
   const std::string_view port_text = argc > 2 ? argv[2] : tetris::net::kPort;
   unsigned short port = 0;
