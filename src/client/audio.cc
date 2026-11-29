@@ -12,7 +12,7 @@
 
 #include "game.h"
 
-namespace blockfall {
+namespace tetris {
 namespace {
 
 constexpr int kSampleRate = 48000;
@@ -113,4 +113,4 @@ void Audio::Stop() const {
   }
 }
 
-}  // namespace blockfall
+}  // namespace tetris

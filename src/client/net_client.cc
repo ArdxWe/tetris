@@ -8,7 +8,7 @@
 #include "chat.h"
 #include "net_protocol.h"
 
-namespace blockfall {
+namespace tetris {
 
 struct NetClient::Impl {
   Impl(std::string address, std::string room_code) {
@@ -162,4 +162,4 @@ void NetClient::SendChat(std::string text) {
   }
 }
 
-}  // namespace blockfall
+}  // namespace tetris

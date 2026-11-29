@@ -3,7 +3,7 @@
 #include <array>
 #include <cstddef>
 
-namespace blockfall {
+namespace tetris {
 namespace {
 
 using Shape = std::array<Piece::Cell, 4>;
@@ -50,4 +50,4 @@ Piece Piece::Rotated() const {
   return rotated;
 }
 
-}  // namespace blockfall
+}  // namespace tetris

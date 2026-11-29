@@ -5,7 +5,7 @@
 #include <chrono>
 #include <utility>
 
-namespace blockfall {
+namespace tetris {
 namespace {
 
 using std::chrono::milliseconds;
@@ -140,4 +140,4 @@ void Game::Lock() {
   }
 }
 
-}  // namespace blockfall
+}  // namespace tetris

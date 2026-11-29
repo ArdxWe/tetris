@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace blockfall {
+namespace tetris {
 
 PieceBag::PieceBag() { Reset(); }
 
@@ -23,4 +23,4 @@ void PieceBag::Reset() {
   next_ = 0;
 }
 
-}  // namespace blockfall
+}  // namespace tetris

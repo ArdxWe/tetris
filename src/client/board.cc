@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-namespace blockfall {
+namespace tetris {
 
 bool Board::Fits(const Piece& piece) const {
   for (const auto [x, y] : piece.Cells()) {
@@ -38,4 +38,4 @@ int Board::ClearFullRows() {
   return cleared;
 }
 
-}  // namespace blockfall
+}  // namespace tetris

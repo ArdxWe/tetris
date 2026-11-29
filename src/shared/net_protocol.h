@@ -10,7 +10,7 @@
 #include <string>
 #include <string_view>
 
-namespace blockfall::net {
+namespace tetris::net {
 
 using asio::ip::tcp;
 using Message = nlohmann::json;
@@ -46,4 +46,4 @@ class Connection : public std::enable_shared_from_this<Connection> {
   bool open_ = true;
 };
 
-}  // namespace blockfall::net
+}  // namespace tetris::net

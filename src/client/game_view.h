@@ -1,5 +1,5 @@
-#ifndef BLOCKFALL_SRC_GAME_VIEW_H_
-#define BLOCKFALL_SRC_GAME_VIEW_H_
+#ifndef TETRIS_SRC_CLIENT_GAME_VIEW_H_
+#define TETRIS_SRC_CLIENT_GAME_VIEW_H_
 
 #include <SDL3/SDL.h>
 
@@ -9,7 +9,7 @@
 
 #include "game.h"
 
-namespace blockfall {
+namespace tetris {
 
 class GameView {
  public:
@@ -31,6 +31,6 @@ class GameView {
   bool chat_visible_ = false;
 };
 
-}  // namespace blockfall
+}  // namespace tetris
 
-#endif  // BLOCKFALL_SRC_GAME_VIEW_H_
+#endif  // TETRIS_SRC_CLIENT_GAME_VIEW_H_

@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <string_view>
 
-namespace blockfall {
+namespace tetris {
 
 inline constexpr std::size_t kMaxChatCharacters = 30;
 inline constexpr std::size_t kMaxChatBytes = 4 * kMaxChatCharacters;
@@ -28,4 +28,4 @@ inline bool IsChatText(std::string_view text) {
   return characters <= kMaxChatCharacters;
 }
 
-}  // namespace blockfall
+}  // namespace tetris

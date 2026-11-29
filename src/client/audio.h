@@ -1,5 +1,5 @@
-#ifndef BLOCKFALL_SRC_AUDIO_H_
-#define BLOCKFALL_SRC_AUDIO_H_
+#ifndef TETRIS_SRC_CLIENT_AUDIO_H_
+#define TETRIS_SRC_CLIENT_AUDIO_H_
 
 #include <SDL3/SDL.h>
 
@@ -7,7 +7,7 @@
 
 #include "game.h"
 
-namespace blockfall {
+namespace tetris {
 
 class Audio {
  public:
@@ -20,6 +20,6 @@ class Audio {
       nullptr, SDL_DestroyAudioStream};
 };
 
-}  // namespace blockfall
+}  // namespace tetris
 
-#endif  // BLOCKFALL_SRC_AUDIO_H_
+#endif  // TETRIS_SRC_CLIENT_AUDIO_H_

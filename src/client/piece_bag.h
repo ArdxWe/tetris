@@ -1,5 +1,5 @@
-#ifndef BLOCKFALL_SRC_PIECE_BAG_H_
-#define BLOCKFALL_SRC_PIECE_BAG_H_
+#ifndef TETRIS_SRC_CLIENT_PIECE_BAG_H_
+#define TETRIS_SRC_CLIENT_PIECE_BAG_H_
 
 #include <array>
 #include <cstddef>
@@ -7,7 +7,7 @@
 
 #include "piece.h"
 
-namespace blockfall {
+namespace tetris {
 
 class PieceBag {
  public:
@@ -22,6 +22,6 @@ class PieceBag {
   std::size_t next_ = 0;
 };
 
-}  // namespace blockfall
+}  // namespace tetris
 
-#endif  // BLOCKFALL_SRC_PIECE_BAG_H_
+#endif  // TETRIS_SRC_CLIENT_PIECE_BAG_H_

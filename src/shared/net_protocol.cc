@@ -4,7 +4,7 @@
 
 #include "board_dimensions.h"
 
-namespace blockfall::net {
+namespace tetris::net {
 
 const std::string* StringField(const Message& message, const char* key) {
   const auto field = message.find(key);
@@ -112,4 +112,4 @@ void Connection::Close() {
   closed_(shared_from_this());
 }
 
-}  // namespace blockfall::net
+}  // namespace tetris::net

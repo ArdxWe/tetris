@@ -1,9 +1,9 @@
-#ifndef BLOCKFALL_SRC_PIECE_H_
-#define BLOCKFALL_SRC_PIECE_H_
+#ifndef TETRIS_SRC_CLIENT_PIECE_H_
+#define TETRIS_SRC_CLIENT_PIECE_H_
 
 #include <array>
 
-namespace blockfall {
+namespace tetris {
 
 class Piece {
  public:
@@ -28,6 +28,6 @@ class Piece {
   int rotation_ = 0;
 };
 
-}  // namespace blockfall
+}  // namespace tetris
 
-#endif  // BLOCKFALL_SRC_PIECE_H_
+#endif  // TETRIS_SRC_CLIENT_PIECE_H_

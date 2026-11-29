@@ -7,7 +7,7 @@
 #include "chat.h"
 #include "net_protocol.h"
 
-namespace blockfall::net {
+namespace tetris::net {
 namespace {
 
 struct Room {
@@ -116,10 +116,10 @@ class Server {
 };
 
 }  // namespace
-}  // namespace blockfall::net
+}  // namespace tetris::net
 
 int main(int argc, char** argv) {
-  const std::string_view port_text = argc > 2 ? argv[2] : blockfall::net::kPort;
+  const std::string_view port_text = argc > 2 ? argv[2] : tetris::net::kPort;
   unsigned short port = 0;
   const auto [end, error] = std::from_chars(
       port_text.data(), port_text.data() + port_text.size(), port);
@@ -132,7 +132,7 @@ int main(int argc, char** argv) {
     const auto address =
         asio::ip::make_address(argc > 1 ? argv[1] : "127.0.0.1");
     asio::io_context io;
-    blockfall::net::Server server(io, {address, port});
+    tetris::net::Server server(io, {address, port});
     std::cout << "Listening on " << address << ':' << port << std::endl;
     io.run();
   } catch (const std::exception& error) {

@@ -15,7 +15,7 @@
 #include "game.h"
 #include "net_client.h"
 
-namespace blockfall {
+namespace tetris {
 namespace {
 
 std::string BoardSnapshot(const Game& game) {
@@ -364,4 +364,4 @@ int App::Run() {
   }
 }
 
-}  // namespace blockfall
+}  // namespace tetris

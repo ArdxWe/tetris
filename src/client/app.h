@@ -1,12 +1,12 @@
-#ifndef BLOCKFALL_SRC_APP_H_
-#define BLOCKFALL_SRC_APP_H_
+#ifndef TETRIS_SRC_CLIENT_APP_H_
+#define TETRIS_SRC_CLIENT_APP_H_
 
 #include "audio.h"
 #include "game.h"
 #include "game_view.h"
 #include "sdl_session.h"
 
-namespace blockfall {
+namespace tetris {
 
 class App {
  public:
@@ -19,6 +19,6 @@ class App {
   Game game_;
 };
 
-}  // namespace blockfall
+}  // namespace tetris
 
-#endif  // BLOCKFALL_SRC_APP_H_
+#endif  // TETRIS_SRC_CLIENT_APP_H_

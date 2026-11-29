@@ -1,7 +1,7 @@
-#ifndef BLOCKFALL_SRC_SDL_SESSION_H_
-#define BLOCKFALL_SRC_SDL_SESSION_H_
+#ifndef TETRIS_SRC_CLIENT_SDL_SESSION_H_
+#define TETRIS_SRC_CLIENT_SDL_SESSION_H_
 
-namespace blockfall {
+namespace tetris {
 
 class SdlSession {
  public:
@@ -17,6 +17,6 @@ class SdlSession {
   bool ready_;
 };
 
-}  // namespace blockfall
+}  // namespace tetris
 
-#endif  // BLOCKFALL_SRC_SDL_SESSION_H_
+#endif  // TETRIS_SRC_CLIENT_SDL_SESSION_H_

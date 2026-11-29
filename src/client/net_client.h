@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace blockfall {
+namespace tetris {
 
 struct OnlineUpdate {
   enum class Event {
@@ -38,4 +38,4 @@ class NetClient {
   std::unique_ptr<Impl> impl_;
 };
 
-}  // namespace blockfall
+}  // namespace tetris

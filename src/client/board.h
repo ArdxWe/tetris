@@ -1,12 +1,12 @@
-#ifndef BLOCKFALL_SRC_BOARD_H_
-#define BLOCKFALL_SRC_BOARD_H_
+#ifndef TETRIS_SRC_CLIENT_BOARD_H_
+#define TETRIS_SRC_CLIENT_BOARD_H_
 
 #include <array>
 
 #include "board_dimensions.h"
 #include "piece.h"
 
-namespace blockfall {
+namespace tetris {
 
 class Board {
  public:
@@ -26,6 +26,6 @@ class Board {
   std::array<Row, kHeight> rows_{};
 };
 
-}  // namespace blockfall
+}  // namespace tetris
 
-#endif  // BLOCKFALL_SRC_BOARD_H_
+#endif  // TETRIS_SRC_CLIENT_BOARD_H_

@@ -1,5 +1,5 @@
-#ifndef BLOCKFALL_SRC_GAME_H_
-#define BLOCKFALL_SRC_GAME_H_
+#ifndef TETRIS_SRC_CLIENT_GAME_H_
+#define TETRIS_SRC_CLIENT_GAME_H_
 
 #include <chrono>
 #include <cstdint>
@@ -8,7 +8,7 @@
 #include "piece.h"
 #include "piece_bag.h"
 
-namespace blockfall {
+namespace tetris {
 
 class Game {
  public:
@@ -52,6 +52,6 @@ class Game {
   std::chrono::milliseconds clear_time_remaining_{0};
 };
 
-}  // namespace blockfall
+}  // namespace tetris
 
-#endif  // BLOCKFALL_SRC_GAME_H_
+#endif  // TETRIS_SRC_CLIENT_GAME_H_

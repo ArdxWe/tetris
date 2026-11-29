@@ -18,7 +18,7 @@
 #include "piece.h"
 #include "window_icon.h"
 
-namespace blockfall {
+namespace tetris {
 namespace {
 
 constexpr float kDefaultWindowScale = 1.5f;
@@ -362,4 +362,4 @@ bool GameView::Draw(const Game& game, const std::string& online_status,
   return SDL_RenderPresent(renderer);
 }
 
-}  // namespace blockfall
+}  // namespace tetris
