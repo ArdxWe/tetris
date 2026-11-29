@@ -8,6 +8,11 @@
 #include <cstddef>
 #include <memory>
 
+#ifdef _WIN32
+#define NOMINMAX
+#include <windows.h>
+#endif
+
 #include "board.h"
 #include "game.h"
 #include "piece.h"
@@ -32,6 +37,9 @@ constexpr float kBoardCenterX = kBoardX + kBoardWidth / 2.0f;
 constexpr float kOverlayY = kBoardY + kBoardHeight / 2.0f - 49;
 constexpr int kLayoutWidth = kPanelX + kPanelWidth + 24;
 constexpr int kLayoutHeight = kBoardY + kBoardHeight + 12;
+constexpr int kChatWidth = kLayoutWidth - 48;
+constexpr int kChatHeight = 126;
+constexpr int kChatRow = 18;
 constexpr SDL_Color kBackground{14, 19, 27, 255};
 constexpr SDL_Color kPanel{24, 32, 44, 255};
 constexpr SDL_Color kText{237, 242, 250, 255};
@@ -50,6 +58,73 @@ constexpr std::array<SDL_Color, 8> kPieceColors = {{
 void SetColor(SDL_Renderer* renderer, SDL_Color color) {
   SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, color.a);
 }
+
+#ifdef _WIN32
+SDL_Texture* CreateChatTexture(SDL_Renderer* renderer,
+                               const std::vector<std::string>& lines) {
+  const HDC dc = CreateCompatibleDC(nullptr);
+  if (!dc) {
+    return nullptr;
+  }
+  BITMAPINFO info{};
+  info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+  info.bmiHeader.biWidth = kChatWidth;
+  info.bmiHeader.biHeight = -kChatHeight;
+  info.bmiHeader.biPlanes = 1;
+  info.bmiHeader.biBitCount = 32;
+  void* pixels = nullptr;
+  const HBITMAP bitmap =
+      CreateDIBSection(dc, &info, DIB_RGB_COLORS, &pixels, nullptr, 0);
+  const HFONT font =
+      CreateFontW(-15, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+                  OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY,
+                  DEFAULT_PITCH, L"Microsoft YaHei UI");
+  SDL_Texture* texture = nullptr;
+  if (bitmap && font) {
+    const auto previous_bitmap = SelectObject(dc, bitmap);
+    const auto previous_font = SelectObject(dc, font);
+    PatBlt(dc, 0, 0, kChatWidth, kChatHeight, BLACKNESS);
+    SetTextColor(dc, RGB(255, 255, 255));
+    SetBkMode(dc, TRANSPARENT);
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+      const auto& line = lines[i];
+      const int size =
+          MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, line.data(),
+                              static_cast<int>(line.size()), nullptr, 0);
+      if (size <= 0) {
+        continue;
+      }
+      std::wstring wide(size, L'\0');
+      MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, line.data(),
+                          static_cast<int>(line.size()), wide.data(), size);
+      const auto y = static_cast<LONG>(i * kChatRow);
+      RECT row{0, y, kChatWidth, y + kChatRow};
+      DrawTextW(dc, wide.data(), size, &row,
+                DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX | DT_VCENTER);
+    }
+    GdiFlush();
+    auto* rgba = static_cast<Uint32*>(pixels);
+    for (int i = 0; i < kChatWidth * kChatHeight; ++i) {
+      rgba[i] = ((rgba[i] & 0xffu) << 24) | 0x00edf2fau;
+    }
+    texture =
+        SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888,
+                          SDL_TEXTUREACCESS_STATIC, kChatWidth, kChatHeight);
+    if (texture &&
+        (!SDL_UpdateTexture(texture, nullptr, pixels, kChatWidth * 4) ||
+         !SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND))) {
+      SDL_DestroyTexture(texture);
+      texture = nullptr;
+    }
+    SelectObject(dc, previous_font);
+    SelectObject(dc, previous_bitmap);
+  }
+  if (font) DeleteObject(font);
+  if (bitmap) DeleteObject(bitmap);
+  DeleteDC(dc);
+  return texture;
+}
+#endif
 
 void Fill(SDL_Renderer* renderer, SDL_FRect rect, SDL_Color color) {
   SetColor(renderer, color);
@@ -139,8 +214,30 @@ bool GameView::Initialize() {
   return true;
 }
 
-bool GameView::Draw(const Game& game) const {
+void GameView::SetTextInput(bool enabled) const {
+  if (enabled) {
+    SDL_StartTextInput(window_.get());
+  } else {
+    SDL_StopTextInput(window_.get());
+  }
+}
+
+bool GameView::Draw(const Game& game, const std::string& online_status,
+                    const std::string& opponent_board,
+                    const std::string& input_prompt, bool online,
+                    const std::vector<std::string>& chat,
+                    const std::string& chat_prompt, bool can_chat) {
   auto* renderer = renderer_.get();
+  const bool show_chat = can_chat || !chat.empty();
+  if (chat_visible_ != show_chat) {
+    chat_visible_ = show_chat;
+    if (!SDL_SetRenderLogicalPresentation(
+            renderer, kLayoutWidth,
+            kLayoutHeight + (show_chat ? kChatHeight + 18 : 0),
+            SDL_LOGICAL_PRESENTATION_LETTERBOX)) {
+      return false;
+    }
+  }
   SetColor(renderer, kBackground);
   if (!SDL_RenderClear(renderer)) {
     return false;
@@ -175,16 +272,34 @@ bool GameView::Draw(const Game& game) const {
   SDL_RenderDebugText(renderer, kPanelTextX, 215, "SCORE");
   SDL_RenderDebugText(renderer, kPanelTextX, 266, "LINES");
   SDL_RenderDebugText(renderer, kPanelTextX, 317, "LEVEL");
-  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY, "ARROWS  MOVE");
-  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 20, "UP      ROTATE");
-  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 40,
-                      "DOWN    SOFT DROP");
-  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 60,
-                      "SPACE   HARD DROP");
-  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 80, "P       PAUSE");
-  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 100,
-                      "R       RESTART");
-  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 120, "ESC     QUIT");
+  if (opponent_board.empty()) {
+    SDL_RenderDebugText(renderer, kPanelTextX, 391, "ARROWS  MOVE/ROTATE");
+    SDL_RenderDebugText(renderer, kPanelTextX, 411, "SPACE   HARD DROP");
+    SDL_RenderDebugText(renderer, kPanelTextX, 431, "P       PAUSE");
+    SDL_RenderDebugText(renderer, kPanelTextX, 451, "R       RESTART");
+    SDL_RenderDebugText(renderer, kPanelTextX, 471, "ESC     QUIT");
+  } else {
+    constexpr float cell = 6;
+    SDL_RenderDebugText(renderer, kPanelTextX, 362, "OPPONENT");
+    for (int y = 0; y < Board::kHeight; ++y) {
+      for (int x = 0; x < Board::kWidth; ++x) {
+        const auto kind = opponent_board[y * Board::kWidth + x] - '0';
+        Fill(renderer,
+             {kPanelTextX + x * cell, 377 + y * cell, cell - 1, cell - 1},
+             kPieceColors[kind]);
+      }
+    }
+  }
+  SetColor(renderer, kMuted);
+  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 26,
+                      "F2  CREATE ROOM");
+  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 44, "F3  JOIN ROOM");
+  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 62,
+                      "F4  SERVER ADDRESS");
+  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 80, "F5  LEAVE ROOM");
+  SetColor(renderer, kText);
+  SDL_RenderDebugText(renderer, kPanelTextX, kControlsY + 108,
+                      online_status.c_str());
 
   SetColor(renderer, kText);
   SDL_RenderDebugTextFormat(renderer, kPanelTextX, 234, "%lld",
@@ -192,7 +307,7 @@ bool GameView::Draw(const Game& game) const {
   SDL_RenderDebugTextFormat(renderer, kPanelTextX, 285, "%d", game.lines());
   SDL_RenderDebugTextFormat(renderer, kPanelTextX, 336, "%d", game.level());
 
-  if (game.state() != Game::State::kPlaying) {
+  if (game.state() != Game::State::kPlaying && !online) {
     Fill(renderer, {kBoardX, kOverlayY, kBoardWidth - 2, 78},
          {14, 19, 27, 240});
     SetColor(renderer, kText);
@@ -209,6 +324,41 @@ bool GameView::Draw(const Game& game) const {
     }
   }
 
+  if (!input_prompt.empty()) {
+    Fill(renderer, {kBoardX, kOverlayY, kBoardWidth - 2, 78},
+         {14, 19, 27, 245});
+    SetColor(renderer, kText);
+    SDL_RenderDebugText(renderer, kBoardX + 10, kOverlayY + 18,
+                        input_prompt.c_str());
+    SDL_RenderDebugText(renderer, kBoardX + 10, kOverlayY + 43,
+                        "ENTER  CONFIRM    ESC  CANCEL");
+  }
+
+  if (show_chat) {
+    Fill(renderer,
+         {kBoardX - 4, kLayoutHeight, kChatWidth + 8, kChatHeight + 8}, kPanel);
+    auto lines = chat;
+    lines.resize(kChatHeight / kChatRow - 1);
+    lines.push_back(!chat_prompt.empty() ? "> " + chat_prompt
+                    : can_chat           ? "F6  CHAT"
+                                         : "");
+#ifdef _WIN32
+    if (lines != chat_cache_) {
+      chat_texture_.reset(CreateChatTexture(renderer, lines));
+      chat_cache_ = lines;
+    }
+#endif
+    const SDL_FRect area{kBoardX, kLayoutHeight + 4, kChatWidth, kChatHeight};
+    if (chat_texture_) {
+      SDL_RenderTexture(renderer, chat_texture_.get(), nullptr, &area);
+    } else {
+      SetColor(renderer, kText);
+      for (std::size_t i = 0; i < lines.size(); ++i) {
+        SDL_RenderDebugText(renderer, area.x, area.y + i * kChatRow,
+                            lines[i].substr(0, kChatWidth / 8).c_str());
+      }
+    }
+  }
   return SDL_RenderPresent(renderer);
 }
 

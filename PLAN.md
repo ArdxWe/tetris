@@ -31,20 +31,22 @@
 
 ## 代码结构
 
-所有 C++ 源文件直接放在 `src/`。每个主要类使用一对同名的 `.h` 和 `.cc` 文件，每个文件只放一个类的定义或实现。
+游戏客户端源码放在 `src/client/`，房间服务源码放在 `src/server/`，两端共用的协议放在 `src/shared/`。每个主要类使用一对同名的 `.h` 和 `.cc` 文件，每个文件只放一个类的定义或实现。
 
 | 文件 | 职责 |
 | --- | --- |
-| `CMakeLists.txt` | 配置 C++20，查找并链接 SDL3 |
-| `src/main.cc` | 程序入口，创建并运行 `App`，返回退出状态 |
-| `src/board.h`、`board.cc` | `Board` 保存固定格子，判断碰撞，写入锁定的方块并清除满行 |
-| `src/piece.h`、`piece.cc` | `Piece` 保存方块种类、位置和朝向，计算占用格子 |
-| `src/piece_bag.h`、`piece_bag.cc` | `PieceBag` 负责七袋洗牌、出块和下一块预览 |
-| `src/game.h`、`game.cc` | `Game` 协调棋盘、当前方块和出块袋，处理玩家操作、下落、计分及游戏状态 |
-| `src/sdl_session.h`、`sdl_session.cc` | `SdlSession` 管理 SDL 初始化与退出 |
-| `src/game_view.h`、`game_view.cc` | `GameView` 以 RAII 管理窗口和渲染器，绘制棋盘、方块和状态栏 |
-| `src/audio.h`、`audio.cc` | `Audio` 生成短音效并以 RAII 管理 SDL 音频流 |
-| `src/app.h`、`app.cc` | `App` 按生命周期顺序持有 SDL 会话和视图，运行主循环，将键盘事件和经过的时间交给 `Game` |
+| `CMakeLists.txt` | 配置客户端、房间服务和共用网络库 |
+| `src/server/room_server.cc` | 管理连接、房间和对战消息 |
+| `src/shared/net_protocol.h`、`net_protocol.cc` | 实现共用的 TCP 消息收发和校验 |
+| `src/client/main.cc` | 程序入口，创建并运行 `App`，返回退出状态 |
+| `src/client/board.h`、`board.cc` | `Board` 保存固定格子，判断碰撞，写入锁定的方块并清除满行 |
+| `src/client/piece.h`、`piece.cc` | `Piece` 保存方块种类、位置和朝向，计算占用格子 |
+| `src/client/piece_bag.h`、`piece_bag.cc` | `PieceBag` 负责七袋洗牌、出块和下一块预览 |
+| `src/client/game.h`、`game.cc` | `Game` 协调棋盘、当前方块和出块袋，处理玩家操作、下落、计分及游戏状态 |
+| `src/client/sdl_session.h`、`sdl_session.cc` | `SdlSession` 管理 SDL 初始化与退出 |
+| `src/client/game_view.h`、`game_view.cc` | `GameView` 以 RAII 管理窗口和渲染器，绘制棋盘、方块和状态栏 |
+| `src/client/audio.h`、`audio.cc` | `Audio` 生成短音效并以 RAII 管理 SDL 音频流 |
+| `src/client/app.h`、`app.cc` | `App` 按生命周期顺序持有 SDL 会话和视图，运行主循环，将键盘事件和经过的时间交给 `Game` |
 
 `Board`、`Piece`、`PieceBag` 和 `Game` 只依赖标准库，可以独立验证碰撞、消行和计分。`GameView` 读取游戏状态，使用深色棋盘、高对比度方块和内置位图字符绘制界面。
 

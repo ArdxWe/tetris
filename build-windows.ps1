@@ -105,3 +105,4 @@ try {
 }
 
 Write-Host "Built: $(Join-Path $output 'Tetris.exe')"
+Write-Host "Built: $(Join-Path $output 'blockfall_server.exe')"

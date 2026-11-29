@@ -3,14 +3,15 @@
 
 #include <array>
 
+#include "board_dimensions.h"
 #include "piece.h"
 
 namespace blockfall {
 
 class Board {
  public:
-  static constexpr int kWidth = 12;
-  static constexpr int kHeight = 24;
+  static constexpr int kWidth = kBoardColumns;
+  static constexpr int kHeight = kBoardRows;
 
   Piece::Kind At(int x, int y) const { return rows_[y][x]; }
   bool Fits(const Piece& piece) const;
