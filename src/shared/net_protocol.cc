@@ -5,6 +5,12 @@
 #include "board_dimensions.h"
 
 namespace tetris::net {
+namespace {
+
+using asio::ip::tcp;
+using Message = nlohmann::json;
+
+}  // namespace
 
 const std::string* StringField(const Message& message, const char* key) {
   const auto field = message.find(key);

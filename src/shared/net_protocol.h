@@ -12,23 +12,21 @@
 
 namespace tetris::net {
 
-using asio::ip::tcp;
-using Message = nlohmann::json;
 inline constexpr auto kPort = "28440";
 
-const std::string* StringField(const Message& message, const char* key);
+const std::string* StringField(const nlohmann::json& message, const char* key);
 bool IsBoardSnapshot(std::string_view cells);
 
 class Connection : public std::enable_shared_from_this<Connection> {
  public:
   using Ptr = std::shared_ptr<Connection>;
-  using Receive = std::function<void(const Ptr&, const Message&)>;
+  using Receive = std::function<void(const Ptr&, const nlohmann::json&)>;
   using Closed = std::function<void(const Ptr&)>;
 
   Connection(asio::io_context& io, Receive receive, Closed closed);
-  tcp::socket& socket() { return socket_; }
+  asio::ip::tcp::socket& socket() { return socket_; }
   void Start();
-  void Send(const Message& message);
+  void Send(const nlohmann::json& message);
   void Close();
 
  private:
@@ -37,7 +35,7 @@ class Connection : public std::enable_shared_from_this<Connection> {
   void ReadBody(std::size_t size);
   void Write();
 
-  tcp::socket socket_;
+  asio::ip::tcp::socket socket_;
   Receive receive_;
   Closed closed_;
   std::array<unsigned char, 4> header_{};

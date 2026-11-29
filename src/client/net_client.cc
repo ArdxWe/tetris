@@ -9,6 +9,12 @@
 #include "net_protocol.h"
 
 namespace tetris {
+namespace {
+
+using asio::ip::tcp;
+using Message = nlohmann::json;
+
+}  // namespace
 
 struct NetClient::Impl {
   Impl(std::string address, std::string room_code) {
@@ -32,8 +38,7 @@ struct NetClient::Impl {
     resolver.async_resolve(
         address, port,
         [this, room_code = std::move(room_code)](
-            asio::error_code error,
-            net::tcp::resolver::results_type endpoints) {
+            asio::error_code error, tcp::resolver::results_type endpoints) {
           if (error || timed_out) {
             ConnectionFailed();
             return;
@@ -41,7 +46,7 @@ struct NetClient::Impl {
           asio::async_connect(
               connection->socket(), endpoints,
               [this, room_code](asio::error_code connect_error,
-                                const net::tcp::endpoint&) {
+                                const tcp::endpoint&) {
                 timeout.cancel();
                 if (connect_error || timed_out) {
                   ConnectionFailed();
@@ -78,7 +83,7 @@ struct NetClient::Impl {
     }
   }
 
-  void Receive(const net::Message& message) {
+  void Receive(const Message& message) {
     using Event = OnlineUpdate::Event;
     const auto* type = net::StringField(message, "type");
     if (!type) {
@@ -121,7 +126,7 @@ struct NetClient::Impl {
     }
   }
 
-  void Send(net::Message message) {
+  void Send(Message message) {
     asio::post(io, [this, message = std::move(message)] {
       if (connected) {
         connection->Send(message);
@@ -130,7 +135,7 @@ struct NetClient::Impl {
   }
 
   asio::io_context io;
-  net::tcp::resolver resolver{io};
+  tcp::resolver resolver{io};
   asio::steady_timer timeout{io};
   net::Connection::Ptr connection;
   bool timed_out = false;

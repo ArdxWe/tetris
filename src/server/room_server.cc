@@ -10,6 +10,9 @@
 namespace tetris::net {
 namespace {
 
+using asio::ip::tcp;
+using Message = nlohmann::json;
+
 struct Room {
   Connection::Ptr host;
   Connection::Ptr guest;
