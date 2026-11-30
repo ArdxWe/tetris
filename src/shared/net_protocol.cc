@@ -68,6 +68,8 @@ void Connection::ReadBody(std::size_t size) {
           self->Close();
           return;
         }
+        // Call the receive handler supplied when this connection was created,
+        // passing the connection and the parsed JSON payload.
         self->receive_(self, message);
         if (self->open_) {
           self->ReadHeader();
