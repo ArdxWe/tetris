@@ -1,36 +1,38 @@
 # Tetris
 
+[简体中文](README.zh-CN.md)
+
 ## Windows x64
 
-在项目目录打开 PowerShell，运行：
+Open PowerShell in the project directory and run the build script.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-windows.ps1
 ```
 
-首次运行需要联网。构建会下载 LLVM-MinGW（Clang++）、SDL3、Asio、nlohmann/json 和构建工具。
+The first build requires an internet connection to download LLVM-MinGW (Clang++), SDL3, Asio, nlohmann/json, and the build tools.
 
-编译完成后，双击 `build/windows-x64/Tetris.exe` 开玩。
+When the build finishes, double-click `build/windows-x64/Tetris.exe` to play.
 
-## 按键
+## Controls
 
-- ← / → 移动，↑ 旋转，↓ 加速下落
-- 空格落底，P 暂停，R 重开，Esc 退出
+- **← / →** move, **↑** rotate, **↓** soft drop
+- **Space** hard drop, **P** pause, **R** restart, **Esc** quit
 
-## 双人联机
+## Two-player online play
 
-双方各玩自己的棋盘，先堆到顶的一方输。联机对战期间停用暂停和重开。
+Each player plays on their own board. The first player to top out loses. Pause and restart are disabled during online matches.
 
-1. Windows 构建完成后，运行 `build/windows-x64/blockfall_server.exe`。默认监听 `127.0.0.1:28440`。
-2. 打开两个 `Tetris.exe` 窗口。在第一个窗口按 **F2** 创建房间，记下六位房间码。
-3. 在第二个窗口按 **F3**，输入房间码并回车。双方会自动开局，右侧显示对手棋盘。
-4. **F4** 修改服务器地址，支持主机名、IPv4 地址或 `主机名:端口`。**F5** 离开房间或从结算返回单人模式。
+1. After building on Windows, run `build/windows-x64/blockfall_server.exe`. It listens on `127.0.0.1:28440` by default.
+2. Open two instances of `Tetris.exe`. In the first window, press **F2** to create a room and note the six-digit room code.
+3. In the second window, press **F3**, enter the room code, and press **Enter**. The match starts automatically for both players. Your opponent's board appears on the right.
+4. Press **F4** to change the server address. It accepts a hostname, an IPv4 address, or `hostname:port`. Press **F5** to leave the room or return to single-player mode from the results screen.
 
-开局后按 **F6** 输入聊天消息，**Enter** 发送，**Esc** 取消。聊天区显示最近六条消息，每条最多 30 个字符。Windows 客户端支持中文输入和显示，打字期间方块继续下落。
+During a match, press **F6** to compose a chat message, **Enter** to send it, or **Esc** to cancel. The chat panel shows the six most recent messages, with a limit of 30 characters per message. The Windows client supports Chinese text input and display. Pieces keep falling while you type.
 
-### Linux 房间服务
+### Room server on Linux
 
-使用支持 C++20 的编译器和 CMake。首次构建会下载 Asio 和 nlohmann/json，服务端构建无需 SDL3。
+Use a C++20 compiler and CMake. The first build downloads Asio and nlohmann/json. The server builds without SDL3.
 
 ```sh
 cmake -S src/server -B build/server -DCMAKE_BUILD_TYPE=Release
@@ -38,10 +40,10 @@ cmake --build build/server
 ./build/server/blockfall_server
 ```
 
-服务端支持 `blockfall_server [监听地址] [端口]`。需要在受信任的局域网内测试时，可监听局域网地址，并在两端按 F4 填服务器地址。当前版本使用明文 TCP，默认仅本机可连接。公网部署前需加入 TLS。
+The server accepts `blockfall_server [bind-address] [port]`. To test on a trusted local network, bind to a LAN address and use **F4** on both clients to enter the server address. The current version uses unencrypted TCP and accepts only local connections by default. Add TLS before deploying on the public internet.
 
-## 代码目录
+## Source layout
 
-- `src/client/` 包含 SDL3 游戏、客户端联网代码和窗口资源，可用 `cmake -S src/client -B build/client` 单独配置。需要指定 SDL3 时，添加 `-DSDL3_DIR=<SDL3Config.cmake 所在目录>`。
-- `src/server/` 包含独立运行的房间服务。
-- `src/shared/` 包含两端通用的消息收发、棋盘尺寸和消息校验。
+- `src/client/` contains the SDL3 game, client networking code, and window resources. Configure it separately with `cmake -S src/client -B build/client`. To specify the SDL3 location, add `-DSDL3_DIR=<directory containing SDL3Config.cmake>`.
+- `src/server/` contains the standalone room server.
+- `src/shared/` contains the networking protocol, board dimensions, and message validation used by both the client and server.
