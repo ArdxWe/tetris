@@ -14,6 +14,19 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-windows.ps1
 
 编译完成后，双击 `build/windows-x64/Tetris.exe` 开玩。
 
+## macOS
+
+如果尚未安装 Xcode 命令行工具，先运行 `xcode-select --install`。然后用 Homebrew 安装 CMake 和 SDL3，并在项目目录构建。
+
+```sh
+brew install cmake sdl3
+cmake -S . -B build/macos -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix sdl3)"
+cmake --build build/macos --parallel
+./build/macos/Tetris
+```
+
+构建也会生成房间服务端 `build/macos/blockfall_server`。首次构建会下载 Asio 和 nlohmann/json。
+
 ## 按键
 
 - ← / → 移动，↑ 旋转，↓ 加速下落
@@ -23,8 +36,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build-windows.ps1
 
 双方各玩自己的棋盘，先堆到顶的一方输。联机对战期间停用暂停和重开。
 
-1. Windows 构建完成后，运行 `build/windows-x64/blockfall_server.exe`。默认监听 `127.0.0.1:28440`。
-2. 打开两个 `Tetris.exe` 窗口。在第一个窗口按 **F2** 创建房间，记下六位房间码。
+1. 在单独的终端中启动房间服务。Windows 上运行 `build/windows-x64/blockfall_server.exe`，macOS 上运行 `./build/macos/blockfall_server`。默认监听 `127.0.0.1:28440`。
+2. 启动两个游戏实例。macOS 上可在两个终端标签页分别运行 `./build/macos/Tetris`。在第一个游戏窗口按 **F2** 创建房间，记下六位房间码。
 3. 在第二个窗口按 **F3**，输入房间码并回车。双方会自动开局，右侧显示对手棋盘。
 4. **F4** 修改服务器地址，支持主机名、IPv4 地址或 `主机名:端口`。**F5** 离开房间或从结算返回单人模式。
 

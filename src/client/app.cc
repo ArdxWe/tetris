@@ -134,6 +134,14 @@ int App::Run() {
             status = "Room unavailable";
             phase = Phase::kResult;
             break;
+          case OnlineUpdate::Event::kTimeout:
+            status = "Server timed out";
+            phase = Phase::kResult;
+            break;
+        }
+        if (phase == Phase::kResult) {
+          // A result followed by socket closure still belongs on screen.
+          break;
         }
       }
       if (update.board && !opponent.empty()) {
@@ -330,8 +338,10 @@ int App::Run() {
     std::string prompt;
     if (input == Input::kAddress || input == Input::kCode) {
       prompt = (input == Input::kAddress ? "Server: " : "Room code: ");
-      prompt +=
-          entry.size() > 27 ? "..." + entry.substr(entry.size() - 27) : entry;
+      constexpr std::size_t kVisibleEntryTail = 24;
+      prompt += entry.size() > kVisibleEntryTail
+                    ? "..." + entry.substr(entry.size() - kVisibleEntryTail)
+                    : entry;
       prompt += '_';
     }
     const auto chat_prompt =

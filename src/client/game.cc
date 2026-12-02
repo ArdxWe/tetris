@@ -25,7 +25,6 @@ void Game::Reset() {
   pending_sound_ = Sound::kNone;
   score_ = 0;
   lines_ = 0;
-  soft_drop_ = false;
   clear_time_remaining_ = milliseconds::zero();
   Spawn();
 }
@@ -81,14 +80,12 @@ void Game::Update(milliseconds elapsed, bool soft_drop) {
     }
     return;
   }
-  if (soft_drop_ != soft_drop) {
-    soft_drop_ = soft_drop;
-    fall_time_ = milliseconds::zero();
-  }
   const auto interval =
       soft_drop ? milliseconds{40}
                 : milliseconds{800 - 60 * std::min(level() - 1, 12)};
-  fall_time_ += elapsed;
+  // Preserve elapsed time across key changes, with at most one step carried
+  // into the shorter interval when the player starts a soft drop.
+  fall_time_ = std::min(fall_time_, interval) + elapsed;
   while (fall_time_ >= interval) {
     fall_time_ -= interval;
     if (!TryMove(active_piece_.Moved(0, 1))) {

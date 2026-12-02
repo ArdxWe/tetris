@@ -14,9 +14,13 @@ namespace {
 using asio::ip::tcp;
 using Message = nlohmann::json;
 
+constexpr auto kResponseTimeout = std::chrono::seconds(8);
+
 }  // namespace
 
 struct NetClient::Impl {
+  enum class PendingResponse { kNone, kRoom, kResult };
+
   Impl(std::string address, std::string room_code) {
     std::string port = net::kPort;
     const auto colon = address.find(':');
@@ -26,30 +30,33 @@ struct NetClient::Impl {
     }
     connection = std::make_shared<net::Connection>(
         io, [this](const auto&, const auto& message) { Receive(message); },
-        [this](const auto&) { Notify(OnlineUpdate::Event::kClosed); });
-    timeout.expires_after(std::chrono::seconds(8));
-    timeout.async_wait([this](asio::error_code error) {
-      if (!error && !connected) {
-        timed_out = true;
-        resolver.cancel();
-        connection->Close();
-      }
-    });
+        [this](const auto&) {
+          closed = true;
+          resolver.cancel();
+          FinishResponse();
+          Notify(OnlineUpdate::Event::kClosed);
+        });
+    AwaitResponse(PendingResponse::kRoom);
     resolver.async_resolve(
         address, port,
         [this, room_code = std::move(room_code)](
             asio::error_code error, tcp::resolver::results_type endpoints) {
-          if (error || timed_out) {
-            ConnectionFailed();
+          if (closed) {
+            return;
+          }
+          if (error) {
+            connection->Close();
             return;
           }
           asio::async_connect(
               connection->socket(), endpoints,
               [this, room_code](asio::error_code connect_error,
                                 const tcp::endpoint&) {
-                timeout.cancel();
-                if (connect_error || timed_out) {
-                  ConnectionFailed();
+                if (closed) {
+                  return;
+                }
+                if (connect_error) {
+                  connection->Close();
                   return;
                 }
                 connected = true;
@@ -69,19 +76,26 @@ struct NetClient::Impl {
     // io.stop() would abandon those handlers and destroy the socket inside
     // ~io_context.
     asio::post(io, [this] {
-      timeout.cancel();
-      resolver.cancel();
       connection->Close();
       work.reset();
     });
     thread.join();
   }
 
-  void ConnectionFailed() {
+  void AwaitResponse(PendingResponse response) {
+    pending_response = response;
+    timeout.expires_after(kResponseTimeout);
+    timeout.async_wait([this, response](asio::error_code error) {
+      if (!error && pending_response == response) {
+        Notify(OnlineUpdate::Event::kTimeout);
+        connection->Close();
+      }
+    });
+  }
+
+  void FinishResponse() {
+    pending_response = PendingResponse::kNone;
     timeout.cancel();
-    if (!timed_out) {
-      connection->Close();
-    }
   }
 
   void Notify(OnlineUpdate::Event event) {
@@ -101,6 +115,9 @@ struct NetClient::Impl {
       const auto* code = net::StringField(message, "code");
       if (code && code->size() == 6 &&
           code->find_first_not_of("0123456789") == std::string::npos) {
+        if (pending_response == PendingResponse::kRoom) {
+          FinishResponse();
+        }
         std::lock_guard lock(mutex);
         if (update.events.size() < 32) {
           update.room_code = *code;
@@ -125,20 +142,27 @@ struct NetClient::Impl {
         update.chat.push_back(*text);
       }
     } else if (*type == "win") {
+      FinishResponse();
       Notify(Event::kWin);
     } else if (*type == "lose") {
+      FinishResponse();
       Notify(Event::kLose);
     } else if (*type == "peer_left") {
+      FinishResponse();
       Notify(Event::kPeerLeft);
     } else if (*type == "error") {
+      FinishResponse();
       Notify(Event::kError);
     }
   }
 
-  void Send(Message message) {
+  void Send(Message message, PendingResponse response = PendingResponse::kNone) {
     // Post SDL thread requests to the I/O thread that owns the connection.
-    asio::post(io, [this, message = std::move(message)] {
-      if (connected) {
+    asio::post(io, [this, message = std::move(message), response] {
+      if (connected && !closed) {
+        if (response != PendingResponse::kNone) {
+          AwaitResponse(response);
+        }
         connection->Send(message);
       }
     });
@@ -150,7 +174,8 @@ struct NetClient::Impl {
   tcp::resolver resolver{io};
   asio::steady_timer timeout{io};
   net::Connection::Ptr connection;
-  bool timed_out = false;
+  PendingResponse pending_response = PendingResponse::kNone;
+  bool closed = false;
   bool connected = false;
   std::mutex mutex;
   OnlineUpdate update;
@@ -172,7 +197,9 @@ void NetClient::SendBoard(std::string cells) {
   impl_->Send({{"type", "board"}, {"cells", std::move(cells)}});
 }
 
-void NetClient::ReportTopOut() { impl_->Send({{"type", "top_out"}}); }
+void NetClient::ReportTopOut() {
+  impl_->Send({{"type", "top_out"}}, Impl::PendingResponse::kResult);
+}
 
 void NetClient::SendChat(std::string text) {
   if (IsChatText(text)) {

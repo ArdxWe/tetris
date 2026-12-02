@@ -15,6 +15,7 @@ struct OnlineUpdate {
     kLose,
     kPeerLeft,
     kError,
+    kTimeout,
     kClosed
   };
   std::vector<Event> events;

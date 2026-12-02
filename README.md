@@ -14,6 +14,19 @@ The first build requires an internet connection to download LLVM-MinGW (Clang++)
 
 When the build finishes, double-click `build/windows-x64/Tetris.exe` to play.
 
+## macOS
+
+Install the Xcode Command Line Tools with `xcode-select --install` if needed. Then use Homebrew to install CMake and SDL3 and build from the project directory.
+
+```sh
+brew install cmake sdl3
+cmake -S . -B build/macos -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH="$(brew --prefix sdl3)"
+cmake --build build/macos --parallel
+./build/macos/Tetris
+```
+
+The build also produces the room server at `build/macos/blockfall_server`. The first build downloads Asio and nlohmann/json.
+
 ## Controls
 
 - **← / →** move, **↑** rotate, **↓** soft drop
@@ -23,8 +36,8 @@ When the build finishes, double-click `build/windows-x64/Tetris.exe` to play.
 
 Each player plays on their own board. The first player to top out loses. Pause and restart are disabled during online matches.
 
-1. After building on Windows, run `build/windows-x64/blockfall_server.exe`. It listens on `127.0.0.1:28440` by default.
-2. Open two instances of `Tetris.exe`. In the first window, press **F2** to create a room and note the six-digit room code.
+1. Start the room server in a separate terminal. Run `build/windows-x64/blockfall_server.exe` on Windows or `./build/macos/blockfall_server` on macOS. It listens on `127.0.0.1:28440` by default.
+2. Launch the game twice. On macOS, run `./build/macos/Tetris` in two separate terminal tabs. In the first game window, press **F2** to create a room and note the six-digit room code.
 3. In the second window, press **F3**, enter the room code, and press **Enter**. The match starts automatically for both players. Your opponent's board appears on the right.
 4. Press **F4** to change the server address. It accepts a hostname, an IPv4 address, or `hostname:port`. Press **F5** to leave the room or return to single-player mode from the results screen.
 
