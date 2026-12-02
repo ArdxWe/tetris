@@ -1,5 +1,6 @@
 #include "net_protocol.h"
 
+#include <exception>
 #include <utility>
 
 #include "board_dimensions.h"
@@ -81,7 +82,14 @@ void Connection::Send(const Message& message) {
   if (!open_) {
     return;
   }
-  const auto payload = message.dump();
+  // dump() throws on ill-formed UTF-8. Drop that frame so one bad message
+  // cannot escape the I/O handler and terminate the process.
+  std::string payload;
+  try {
+    payload = message.dump();
+  } catch (const std::exception&) {
+    return;
+  }
   // Disconnect slow peers before their pending writes grow without bound.
   if (payload.size() > kMaxPayload || outgoing_.size() >= 32) {
     Close();

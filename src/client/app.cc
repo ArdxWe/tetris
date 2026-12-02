@@ -37,29 +37,6 @@ std::string BoardSnapshot(const Game& game) {
   return cells;
 }
 
-void AppendChatText(std::string& entry, std::string_view text) {
-  // SDL provides UTF-8. Apply the chat limits at code point boundaries.
-  auto characters = static_cast<std::size_t>(std::count_if(
-      entry.begin(), entry.end(),
-      [](unsigned char byte) { return !IsUtf8Continuation(byte); }));
-  for (std::size_t offset = 0; offset < text.size();) {
-    const auto lead = static_cast<unsigned char>(text[offset]);
-    std::size_t next = offset + 1;
-    while (next < text.size() && IsUtf8Continuation(text[next])) {
-      ++next;
-    }
-    if (characters == kMaxChatCharacters ||
-        entry.size() + next - offset > kMaxChatBytes) {
-      break;
-    }
-    if (lead >= 32 && lead != 127 && !IsUtf8Continuation(lead)) {
-      entry.append(text.substr(offset, next - offset));
-      ++characters;
-    }
-    offset = next;
-  }
-}
-
 }  // namespace
 
 int App::Run() {

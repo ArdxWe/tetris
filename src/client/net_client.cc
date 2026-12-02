@@ -65,8 +65,15 @@ struct NetClient::Impl {
   }
 
   ~Impl() {
-    // Wait for callbacks that capture this before destroying their state.
-    io.stop();
+    // Close on the I/O thread and let its handlers finish before members die.
+    // io.stop() would abandon those handlers and destroy the socket inside
+    // ~io_context.
+    asio::post(io, [this] {
+      timeout.cancel();
+      resolver.cancel();
+      connection->Close();
+      work.reset();
+    });
     thread.join();
   }
 
@@ -138,6 +145,8 @@ struct NetClient::Impl {
   }
 
   asio::io_context io;
+  asio::executor_work_guard<asio::io_context::executor_type> work{
+      asio::make_work_guard(io)};
   tcp::resolver resolver{io};
   asio::steady_timer timeout{io};
   net::Connection::Ptr connection;
